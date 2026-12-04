@@ -3,9 +3,8 @@ library(ggplot2)
 
 
 # ignore these lines, they are for setting up the file structure
-root <- if (dir.exists("datasets")) "." else ".."
-data_dir <- file.path(root, "datasets")
-graph_dir <- file.path(root, "graphs")
+data_dir <- "datasets"
+graph_dir <- "graphs"
 dir.create(graph_dir, showWarnings = FALSE)
 
 

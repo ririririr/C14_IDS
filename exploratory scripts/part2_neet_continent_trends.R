@@ -1,11 +1,14 @@
 library(tidyverse)
-library(countrycode)
-library(dplyr)
-library(ggplot2)
 
-employment <- read.csv(file.choose())
+data_dir <- "datasets"
+graph_dir <- "graphs"
 
-continents <- read.csv(file.choose())
+employment <- read.csv(file.path(
+  data_dir, "youth-not-in-education-employment-training.csv"
+))
+continents <- read.csv(file.path(
+  data_dir, "continents-according-to-our-world-in-data.csv"
+))
 
 #combine both of these csv files so i can group by continent
 
@@ -26,6 +29,7 @@ SA_EUR <- mean_Share_Per_Year %>% ggplot(aes(x = Year, y = mean_share, colour = 
   geom_line() +
   facet_wrap(~Continent) +
   labs(Title = 'Change in NEET rate over time', x = 'Year', y= 'NEET rate as a %')
-SA_EUR
+ggsave(file.path(graph_dir, "part2-neet-trend-by-continent-all-years.png"),
+       plot = SA_EUR, width = 10, height = 6, dpi = 300)
 
 

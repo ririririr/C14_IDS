@@ -1,9 +1,8 @@
 library(ggplot2)
 
 # structural set up, ignore this
-root <- if (dir.exists("datasets")) "." else ".."
-data_dir <- file.path(root, "datasets")
-graph_dir <- file.path(root, "graphs")
+data_dir <- "datasets"
+graph_dir <- "graphs"
 dir.create(graph_dir, showWarnings = FALSE)
 
 # reading the additional csv file

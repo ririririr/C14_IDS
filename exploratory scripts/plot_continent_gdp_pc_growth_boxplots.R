@@ -1,8 +1,7 @@
 library(ggplot2)
 
-root <- if (dir.exists("datasets")) "." else ".."
-data_dir <- file.path(root, "datasets")
-graph_dir <- file.path(root, "graphs")
+data_dir <- "datasets"
+graph_dir <- "graphs"
 dir.create(graph_dir, showWarnings = FALSE)
 
 # Read GDP per capita and continent data.

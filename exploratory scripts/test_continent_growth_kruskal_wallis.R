@@ -1,5 +1,4 @@
-root <- if (dir.exists("datasets")) "." else ".."
-data_dir <- file.path(root, "datasets")
+data_dir <- "datasets"
 
 # Read GDP per capita and continent data.
 gdp_pc <- read.csv(file.path(data_dir, "gdp-per-capita-worldbank.csv"))

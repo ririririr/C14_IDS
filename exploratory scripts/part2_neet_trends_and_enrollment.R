@@ -1,15 +1,20 @@
 library(tidyverse)
-library(countrycode)
-library(dplyr)
-library(ggplot2)
 
-employment <- read.csv("/Users/t/Documents/GitHub/C14_IDS/datasets/youth-not-in-education-employment-training.csv")
+data_dir <- "datasets"
+graph_dir <- "graphs"
 
-continents <- read.csv("/Users/t/Documents/GitHub/C14_IDS/datasets/continents-according-to-our-world-in-data.csv")
+employment <- read.csv(file.path(
+  data_dir, "youth-not-in-education-employment-training.csv"
+))
+continents <- read.csv(file.path(
+  data_dir, "continents-according-to-our-world-in-data.csv"
+))
 
 #extra csv for avg enrollment in secondary school
 #Gross enrolment ratio = (number of students enrolled in secondary school, of any age) ÷ (population of the official secondary-school age group) × 100
-enrollment <- read.csv("/Users/t/Downloads/API_SE.SEC.ENRR_DS2_en_csv_v2_263715/API_SE.SEC.ENRR_DS2_en_csv_v2_263715.csv",skip =4)
+enrollment <- read.csv(file.path(
+  data_dir, "secondary-school-enrollment-worldbank.csv"
+), skip = 4)
 
 #combine both of these csv files so i can group by continent
 
@@ -30,7 +35,8 @@ SA_EUR <- mean_Share_Per_Year %>% filter(Year >=2010) %>% filter(Year <= 2020) %
   geom_line() +
   facet_wrap(~Continent) +
   labs(Title = 'Change in NEET rate over time', x = 'Year', y= 'NEET rate as a %')
-SA_EUR
+ggsave(file.path(graph_dir, "part2-neet-trend-by-continent-2010-2020.png"),
+       plot = SA_EUR, width = 10, height = 6, dpi = 300)
 
 neet_changes <- mean_Share_Per_Year %>% filter(Year >=2010) %>% filter(Year <= 2020) %>%
   mutate(period = if_else(Year <= 2015, "early", "late")) %>%
@@ -50,7 +56,9 @@ neet_bar <- ggplot(neet_changes, aes(x = reorder(Continent, pct_change), y = pct
   labs(title = "% change in mean youth NEET rate, 2010–15 to 2016–20",
        x = NULL, y = "% change")
 
-neet_bar
+ggsave(file.path(graph_dir,
+                 "part2-neet-period-change-2010-2015-vs-2016-2020.png"),
+       plot = neet_bar, width = 10, height = 6, dpi = 300)
 
 #finding  enrolment avg for years 2018 to 2020
 
@@ -76,6 +84,7 @@ enrol_scatter <- ggplot(enrol_neet, aes(x = enrolment_rate, y = neet_rate)) +
        y = "NEET rate (%)",
        colour = "Continent") +
   theme_minimal()
-enrol_scatter
+ggsave(file.path(graph_dir, "part2-secondary-school-enrollment-vs-neet.png"),
+       plot = enrol_scatter, width = 10, height = 6, dpi = 300)
 
 
