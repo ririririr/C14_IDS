@@ -28,4 +28,24 @@ SA_EUR <- mean_Share_Per_Year %>% ggplot(aes(x = Year, y = mean_share, colour = 
   labs(Title = 'Change in NEET rate over time', x = 'Year', y= 'NEET rate as a %')
 SA_EUR
 
+neet_changes <- mean_Share_Per_Year %>%
+  mutate(period = if_else(Year <= 2015, "early", "late")) %>%
+  group_by(Continent, period) %>%
+  summarise(period_mean = mean(mean_share, na.rm = TRUE), .groups = "drop") %>%
+  pivot_wider(names_from = period, values_from = period_mean) %>%
+  mutate(pct_change = (late - early) / early * 100)
+
+neet_changes
+
+neet_bar <- ggplot(neet_changes, aes(x = reorder(Continent, pct_change), y = pct_change, fill = pct_change > 0)) +
+  geom_col() +
+  geom_hline(yintercept = 0) +
+  geom_text(aes(label = sprintf("%+.1f%%", pct_change),
+                vjust = if_else(pct_change > 0, -0.4, 1.2))) +
+  scale_fill_manual(values = c("TRUE" = "firebrick", "FALSE" = "steelblue"), guide = "none") +
+  labs(title = "% change in mean youth NEET rate, 2010–15 to 2016–20",
+       x = NULL, y = "% change")
+
+neet_bar
+
 
