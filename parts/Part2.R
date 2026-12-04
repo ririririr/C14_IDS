@@ -17,13 +17,15 @@ continent_employment <- combined
 
 #now grouping to find min year of data for each continent so we can compare
 
-mean_Share_Per_Year<- continent_employment %>% group_by(Continent,Year) %>% summarise(mean_share = mean(Youth_Unemployment_Share))
+mean_Share_Per_Year<- continent_employment %>% filter(!is.na(Continent)) %>% group_by(Continent,Year) %>% summarise(mean_share = mean(Youth_Unemployment_Share))
 
 mean_Share_Per_Year$mean_share <- as.numeric(mean_Share_Per_Year$mean_share)
 
-SA_EUR <- mean_Share_Per_Year %>% filter(Continent %in% c('Europe', 'South America')) %>% ggplot(aes(x = Year, y = mean_share, colour = Continent)) +
+SA_EUR <- mean_Share_Per_Year %>% ggplot(aes(x = Year, y = mean_share, colour = Continent)) +
   geom_point() +
-  geom_line()
+  geom_line() +
+  facet_wrap(~Continent) +
+  labs(Title = 'Change in NEET rate over time', x = 'Year', y= 'NEET rate as a %')
 SA_EUR
 
 
