@@ -7,6 +7,10 @@ employment <- read.csv("/Users/t/Documents/GitHub/C14_IDS/datasets/youth-not-in-
 
 continents <- read.csv("/Users/t/Documents/GitHub/C14_IDS/datasets/continents-according-to-our-world-in-data.csv")
 
+#extra csv for avg enrollment in secondary school
+#Gross enrolment ratio = (number of students enrolled in secondary school, of any age) ÷ (population of the official secondary-school age group) × 100
+enrollment <- read.csv("/Users/t/Downloads/API_SE.SEC.ENRR_DS2_en_csv_v2_263715/API_SE.SEC.ENRR_DS2_en_csv_v2_263715.csv",skip =4)
+
 #combine both of these csv files so i can group by continent
 
 combined <- employment %>% left_join(continents %>% select(Code,Continent), by = 'Code')
@@ -47,5 +51,31 @@ neet_bar <- ggplot(neet_changes, aes(x = reorder(Continent, pct_change), y = pct
        x = NULL, y = "% change")
 
 neet_bar
+
+#finding  enrolment avg for years 2018 to 2020
+
+enrol_avg <- enrollment %>%
+  select(Code = Country.Code,X2016,X2017,X2018,X2019,X2020) %>%
+  pivot_longer(-Code, names_to = "Year", values_to = "enrolment_rate") %>%
+  group_by(Code) %>%
+  summarise(enrolment_rate = mean(enrolment_rate, na.rm = TRUE))
+
+neet_avg <- combined %>% filter(Year >=2016, Year <=2020) %>%
+  group_by(Code,Continent) %>%
+  summarise(neet_rate = mean(Youth_Unemployment_Share))
+
+enrol_neet <- neet_avg %>%
+  inner_join(enrol_avg, by = "Code") %>%
+  filter(!is.na(enrolment_rate))
+
+enrol_scatter <- ggplot(enrol_neet, aes(x = enrolment_rate, y = neet_rate)) +
+  geom_point(aes(colour = Continent)) +
+  geom_smooth(method = "lm", se = FALSE, colour = "blue") +
+  labs(title = "Secondary School Enrolment vs NEET (2018-2020)",
+       x = "Secondary school enrolment (% gross)",
+       y = "NEET rate (%)",
+       colour = "Continent") +
+  theme_minimal()
+enrol_scatter
 
 
