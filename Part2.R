@@ -3,9 +3,9 @@ library(countrycode)
 library(dplyr)
 library(ggplot2)
 
-employment <- read.csv(file.choose())
+employment <- read.csv("/Users/t/Documents/GitHub/C14_IDS/datasets/youth-not-in-education-employment-training.csv")
 
-continents <- read.csv(file.choose())
+continents <- read.csv("/Users/t/Documents/GitHub/C14_IDS/datasets/continents-according-to-our-world-in-data.csv")
 
 #combine both of these csv files so i can group by continent
 
@@ -21,14 +21,14 @@ mean_Share_Per_Year<- continent_employment %>% filter(!is.na(Continent)) %>% gro
 
 mean_Share_Per_Year$mean_share <- as.numeric(mean_Share_Per_Year$mean_share)
 
-SA_EUR <- mean_Share_Per_Year %>% ggplot(aes(x = Year, y = mean_share, colour = Continent)) +
+SA_EUR <- mean_Share_Per_Year %>% filter(Year >=2010) %>% filter(Year <= 2020) %>% ggplot(aes(x = Year, y = mean_share, colour = Continent)) +
   geom_point() +
   geom_line() +
   facet_wrap(~Continent) +
   labs(Title = 'Change in NEET rate over time', x = 'Year', y= 'NEET rate as a %')
 SA_EUR
 
-neet_changes <- mean_Share_Per_Year %>%
+neet_changes <- mean_Share_Per_Year %>% filter(Year >=2010) %>% filter(Year <= 2020) %>%
   mutate(period = if_else(Year <= 2015, "early", "late")) %>%
   group_by(Continent, period) %>%
   summarise(period_mean = mean(mean_share, na.rm = TRUE), .groups = "drop") %>%
