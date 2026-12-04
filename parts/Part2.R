@@ -1,23 +1,29 @@
 library(tidyverse)
 library(countrycode)
 library(dplyr)
+library(ggplot2)
 
-employment <- read.csv('youth-not-in-education-employment-training.csv')
+employment <- read.csv(file.choose())
 
-employment <- filter(employment,Code != '') #getting rid of empty entities
+continents <- read.csv(file.choose())
 
-# data is not grouped by collum so i will use the countrycode package to get each country and assigned continent and then group the countries by continent
-employment <- employment %>% mutate(continent = countrycode(Code, origin = 'iso3c',destination = 'continent',
-                                                            custom_match = c('OWID_KOS' = 'Europe')))
+#combine both of these csv files so i can group by continent
 
-#as this package groups south america and north america together i will need to extract the south and north amercicas sepratly
-#using the following:
+combined <- employment %>% left_join(continents %>% select(Code,Continent), by = 'Code')
 
-employment$continent[employment$continent %in% 'Americas'] <- 'North America'
-employment$continent[countrycode(employment$Code, 'iso3c','region23',warn = FALSE) %in% 'South America'] <- 'South America'
-employment <- rename(employment,Youth_Unemployment_Share = 'Share.of.youth.not.in.education..employment.or.training..total....of.youth.population.')
-continent_employment <- employment
+# tidying data
+combined <- rename(combined,Youth_Unemployment_Share = 'Share.of.youth.not.in.education..employment.or.training..total....of.youth.population.')
+continent_employment <- combined
 
 #now grouping to find min year of data for each continent so we can compare
 
-mean_Share_Per_Year<- continent_employment %>% group_by(continent,Year) %>% summarise(mean(Youth_Unemployment_Share))
+mean_Share_Per_Year<- continent_employment %>% group_by(Continent,Year) %>% summarise(mean_share = mean(Youth_Unemployment_Share))
+
+mean_Share_Per_Year$mean_share <- as.numeric(mean_Share_Per_Year$mean_share)
+
+SA_EUR <- mean_Share_Per_Year %>% filter(Continent %in% c('Europe', 'South America')) %>% ggplot(aes(x = Year, y = mean_share, colour = Continent)) +
+  geom_point() +
+  geom_line()
+SA_EUR
+
+
