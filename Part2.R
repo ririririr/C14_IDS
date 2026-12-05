@@ -25,6 +25,7 @@ mean_Share_Per_Year<- continent_employment %>% filter(!is.na(Continent)) %>% gro
 
 mean_Share_Per_Year$mean_share <- as.numeric(mean_Share_Per_Year$mean_share)
 
+#This is the mean NEET rate for all years from 2010 to 2020 as we want to see the changes of the NEET rates before and after the UN implemented target in 2015 so 5 years before and 5 years after
 SA_EUR <- mean_Share_Per_Year %>% filter(Year >=2010) %>% filter(Year <= 2020) %>% ggplot(aes(x = Year, y = mean_share, colour = Continent)) +
   geom_point() +
   geom_line() +
@@ -32,6 +33,8 @@ SA_EUR <- mean_Share_Per_Year %>% filter(Year >=2010) %>% filter(Year <= 2020) %
   labs(Title = 'Change in NEET rate over time', x = 'Year', y= 'NEET rate as a %')
 SA_EUR
 
+
+# Graphing changes in a bar chart sing ggplot
 neet_changes <- mean_Share_Per_Year %>% filter(Year >=2010) %>% filter(Year <= 2020) %>%
   mutate(period = if_else(Year <= 2015, "early", "late")) %>%
   group_by(Continent, period) %>%
@@ -52,22 +55,26 @@ neet_bar <- ggplot(neet_changes, aes(x = reorder(Continent, pct_change), y = pct
 
 neet_bar
 
-#finding  enrolment avg for years 2018 to 2020
+#finding  enrolment avg for years 2016 to 2020 as i want to plot a scatter plot of enrollment rates compared to NEET rates in the diffrent continents
 
+#enrollment rate average
 enrol_avg <- enrollment %>%
-  select(Code = Country.Code,X2016,X2017,X2018,X2019,X2020) %>%
+  select(Code = Country.Code,X2016,X2017,X2018,X2019,X2020) %>%. # from these years in the data
   pivot_longer(-Code, names_to = "Year", values_to = "enrolment_rate") %>%
   group_by(Code) %>%
   summarise(enrolment_rate = mean(enrolment_rate, na.rm = TRUE))
 
+  #neet rate average aklready found previously so just need to filter from these years
 neet_avg <- combined %>% filter(Year >=2016, Year <=2020) %>%
   group_by(Code,Continent) %>%
   summarise(neet_rate = mean(Youth_Unemployment_Share))
 
+#Joining two data points so i can plot the data
 enrol_neet <- neet_avg %>%
   inner_join(enrol_avg, by = "Code") %>%
   filter(!is.na(enrolment_rate))
 
+#using ggplot to plot data in a scatter plot
 enrol_scatter <- ggplot(enrol_neet, aes(x = enrolment_rate, y = neet_rate)) +
   geom_point(aes(colour = Continent)) +
   geom_smooth(method = "lm", se = FALSE, colour = "blue") +
