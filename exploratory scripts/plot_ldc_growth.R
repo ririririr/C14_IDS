@@ -3,9 +3,8 @@ library(ggplot2)
 
 
 # ignore these lines, they are for setting up the file structure
-root <- if (dir.exists("datasets")) "." else ".."
-data_dir <- file.path(root, "datasets")
-graph_dir <- file.path(root, "graphs")
+data_dir <- "datasets"
+graph_dir <- "graphs"
 dir.create(graph_dir, showWarnings = FALSE)
 
 
@@ -29,7 +28,7 @@ ldc <- subset(panel, is_ldc == "Yes" & year %in% 2010:2020)
 ldc <- merge(ldc, continents[, c("Code", "Continent")],
              by.x = "code", by.y = "Code", all.x = TRUE)
 
-# print "ldc" to see that we perfomred a merge between the continent and the ldc dataframes
+# print "ldc" to see that we check the outcome of the merge between the continent and the ldc dataframes
 #ldc
 
 # creates the three groups: for Africa, Asian, and All LDCs. This prepares us for graphing the 3 seperate line graphs
@@ -39,7 +38,8 @@ groups <- list(
   "All LDCs" = ldc
 )
 
-
+# defines a function that will be used in the next section to calculate the WEIGHED average growth rate for 
+# each group that has been created above: African LDCs, Asian LDCs, and All LDCs
 weighted_growth <- function(group, target_year) {
   current <- group[group$year == target_year,
                    c("code", "total_gdp_growth_percent")]
@@ -53,6 +53,7 @@ weighted_growth <- function(group, target_year) {
   weighted.mean(current$total_gdp_growth_percent[usable], current$previous_gdp[usable])
 }
 
+# calculates the weighed average using the weighed_growth function designed above for every year between 2010 and 2020
 plot_data <- do.call(rbind, lapply(names(groups), function(label) {
   d <- groups[[label]]
   do.call(rbind, lapply(2010:2020, function(y) {
@@ -60,6 +61,7 @@ plot_data <- do.call(rbind, lapply(names(groups), function(label) {
   }))
 }))
 
+# creates the line plot based on the plot_data generated above.
 p <- ggplot(plot_data, aes(year, average_growth, color = group, group = group)) +
   geom_hline(yintercept = 7, color = "firebrick", linetype = "dashed") +
   annotate("text", x = 2020, y = 7, label = "7% UN target",
@@ -77,5 +79,6 @@ p <- ggplot(plot_data, aes(year, average_growth, color = group, group = group)) 
   theme_minimal(base_size = 12) +
   theme(legend.position = "top", axis.text.x = element_text(angle = 45, hjust = 1))
 
+# saves the graph as an image in the graphs folder of the repo
 ggsave(file.path(graph_dir, "ldc-average-growth-rates-2010-2020.png"),
        p, width = 10, height = 6, dpi = 300)
